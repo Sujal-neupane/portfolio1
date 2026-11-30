@@ -1,58 +1,25 @@
 "use client";
 
-import React from "react";
 import { useMotionPreference } from "./MotionContext";
 import { PROFILE } from "@/data/portfolioData";
 
 export function Header() {
   const { reduceMotion, toggleReduceMotion } = useMotionPreference();
-
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-[#F5F4F0]/95 border-b border-[#E2E0D8]">
-      <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-4 sm:px-8">
-        <a
-          href="#"
-          className="flex items-center gap-3 text-[#141413] group"
-          aria-label="Sujal Neupane home"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center bg-[#141413] text-[#F5F4F0] font-mono text-[11px] font-semibold tracking-tight transition-transform duration-200 group-hover:scale-95"
-          >
-            SN
-          </span>
-          <span className="text-[15px] font-semibold tracking-[-0.02em]">
-            {PROFILE.name}
-          </span>
+    <header className="fixed inset-x-0 top-0 z-40 border-b hairline bg-[var(--paper)]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-10">
+        <a href="#top" className="flex items-center gap-3 text-sm font-semibold tracking-tight">
+          <span className="flex h-7 w-7 items-center justify-center bg-[var(--ink)] font-mono text-[10px] text-[var(--paper)]">SN</span>
+          <span>{PROFILE.name}</span>
         </a>
-
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={toggleReduceMotion}
-            aria-pressed={reduceMotion}
-            className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-mono transition-colors cursor-pointer ${
-              reduceMotion
-                ? "border-[#141413] bg-[#141413] text-[#F5F4F0]"
-                : "border-[#E2E0D8] bg-[#FFFFFF] text-[#6B6963] hover:border-[#141413] hover:text-[#141413]"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full ${
-                reduceMotion ? "bg-[#D94E34]" : "bg-[#6B6963]"
-              }`}
-            />
-            <span className="hidden xs:inline sm:inline">Reduce Motion</span>
-            <span className="sm:hidden">Motion</span>
-          </button>
-
-          <a
-            href="#contact"
-            className="inline-flex h-9 items-center justify-center rounded-full bg-[#141413] px-4 sm:px-5 text-xs sm:text-[13px] font-medium text-[#F5F4F0] transition-colors hover:bg-[#D94E34]"
-          >
-            Get in Touch
-          </a>
+        <nav className="hidden items-center gap-8 font-mono text-[10px] uppercase tracking-[.16em] text-[var(--muted)] sm:flex">
+          <a className="transition-colors hover:text-[var(--ink)]" href="#work">Work</a>
+          <a className="transition-colors hover:text-[var(--ink)]" href="#about">About</a>
+          <a className="transition-colors hover:text-[var(--ink)]" href="#contact">Contact</a>
+        </nav>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={toggleReduceMotion} aria-pressed={reduceMotion} className="font-mono text-[10px] uppercase tracking-[.12em] text-[var(--muted)] transition-colors hover:text-[var(--ink)]">Motion {reduceMotion ? "off" : "on"}</button>
+          <a href="#contact" className="bg-[var(--ink)] px-4 py-2 font-mono text-[10px] uppercase tracking-[.12em] text-[var(--paper)] transition-colors hover:bg-[var(--signal)]">Start a project</a>
         </div>
       </div>
     </header>

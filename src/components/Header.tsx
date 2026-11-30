@@ -19,7 +19,7 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <button type="button" onClick={toggleReduceMotion} aria-pressed={reduceMotion} className="font-mono text-[10px] uppercase tracking-[.12em] text-[var(--muted)] transition-colors hover:text-[var(--ink)]">Motion {reduceMotion ? "off" : "on"}</button>
-          <a href="#contact" className="bg-[var(--ink)] px-4 py-2 font-mono text-[10px] uppercase tracking-[.12em] text-[var(--paper)] transition-colors hover:bg-[var(--signal)]">Start a project</a>
+          <a href="#contact" className="soft-button bg-[var(--ink)] px-4 py-2 font-mono text-[10px] uppercase tracking-[.12em] text-[var(--paper)] hover:bg-[var(--signal)]">Start a project</a>
         </div>
       </div>
     </header>

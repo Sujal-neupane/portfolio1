@@ -2,12 +2,13 @@
 
 import React, { Component, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
-import { PROFILE, ROLE_SPECIALTIES, TECH_SPEC_PILLS } from "@/data/portfolioData";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PROFILE, ROLE_SPECIALTIES } from "@/data/portfolioData";
 
 interface Phone3DCanvasProps {
   scrollProgressRef: React.MutableRefObject<number>;
   reduceMotion: boolean;
+  scrollRoleIndex: number;
   onInspectRole?: () => void;
 }
 
@@ -57,13 +58,14 @@ function createRoundedRectShape(width: number, height: number, radius: number) {
 export function Phone3DCanvas({
   scrollProgressRef,
   reduceMotion,
+  scrollRoleIndex,
   onInspectRole,
 }: Phone3DCanvasProps) {
   const [webglFailed, setWebglFailed] = useState(false);
 
   const fallbackUI = (
     <Phone2DFallback
-      reduceMotion={reduceMotion}
+      scrollRoleIndex={scrollRoleIndex}
       onInspectRole={onInspectRole}
     />
   );
@@ -77,6 +79,7 @@ export function Phone3DCanvas({
       <Phone3DScene
         scrollProgressRef={scrollProgressRef}
         reduceMotion={reduceMotion}
+        scrollRoleIndex={scrollRoleIndex}
         onInspectRole={onInspectRole}
         onWebGLError={() => setWebglFailed(true)}
       />
@@ -87,6 +90,7 @@ export function Phone3DCanvas({
 function Phone3DScene({
   scrollProgressRef,
   reduceMotion,
+  scrollRoleIndex,
   onInspectRole,
   onWebGLError,
 }: Phone3DCanvasProps & { onWebGLError: () => void }) {
@@ -94,23 +98,12 @@ function Phone3DScene({
   const canvasMountRef = useRef<HTMLDivElement>(null);
   const domStageRef = useRef<HTMLDivElement>(null);
 
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [manualFlipped, setManualFlipped] = useState<boolean | null>(null);
-  const [isSwinging, setIsSwinging] = useState(false);
-  const [activeSpecIndex, setActiveSpecIndex] = useState(0);
+  const [roleIndex, setRoleIndex] = useState(scrollRoleIndex);
 
-  const manualFlippedRef = useRef<boolean | null>(null);
-  const isSwingingRef = useRef(false);
   const reduceMotionRef = useRef(reduceMotion);
   const mouseTargetRef = useRef({ x: 0, y: 0 });
 
-  useEffect(() => {
-    manualFlippedRef.current = manualFlipped;
-  }, [manualFlipped]);
-
-  useEffect(() => {
-    isSwingingRef.current = isSwinging;
-  }, [isSwinging]);
+  useEffect(() => setRoleIndex(scrollRoleIndex), [scrollRoleIndex]);
 
   useEffect(() => {
     reduceMotionRef.current = reduceMotion;
@@ -373,11 +366,6 @@ function Phone3DScene({
         // Static clean showcase pose
         const riseT = Math.min(scrollP / 0.35, 1);
         targetY = THREE.MathUtils.lerp(peekY, centerY, riseT);
-        const shouldFlip =
-          manualFlippedRef.current !== null
-            ? manualFlippedRef.current
-            : scrollP > 0.62;
-        targetRotY = shouldFlip ? Math.PI : 0;
       } else {
         const riseT = THREE.MathUtils.smoothstep(scrollP, 0, 0.38);
         targetY = THREE.MathUtils.lerp(peekY, centerY, riseT);
@@ -385,27 +373,10 @@ function Phone3DScene({
         // Scroll tilt
         const scrollTiltX = (1 - riseT) * 0.16 + Math.sin(scrollP * Math.PI) * 0.05;
         const mouseTiltX = -mouseTargetRef.current.y * 0.09 * riseT;
-        const mouseTiltY = mouseTargetRef.current.x * 0.16 * riseT;
-
-        const shouldFlip =
-          manualFlippedRef.current !== null
-            ? manualFlippedRef.current
-            : scrollP > 0.62;
-
-        const flipAngle = shouldFlip ? Math.PI : 0;
-
-        // Pendulum swing physics when Swing is active
-        const swingZ = isSwingingRef.current
-          ? Math.sin(elapsed * 2.2) * 0.11
-          : 0;
-        const swingY = isSwingingRef.current
-          ? Math.sin(elapsed * 1.4) * 0.1
-          : 0;
-
         targetRotX = scrollTiltX + mouseTiltX;
-        targetRotY = flipAngle + mouseTiltY + swingY;
+        targetRotY = 0;
         targetRotZ =
-          (1 - riseT) * -0.04 + swingZ + mouseTargetRef.current.x * -0.025 * riseT;
+          (1 - riseT) * -0.04 + Math.sin(elapsed * 0.65) * 0.012 + mouseTargetRef.current.x * -0.018 * riseT;
       }
 
       // Spring integration
@@ -465,17 +436,6 @@ function Phone3DScene({
   }, [onWebGLError, scrollProgressRef]);
 
   const activeRole = ROLE_SPECIALTIES[roleIndex];
-  const activeSpec = TECH_SPEC_PILLS[activeSpecIndex];
-
-  const handleToggleFlip = () => {
-    setManualFlipped((prev) => {
-      if (prev === null) {
-        return !(scrollProgressRef.current > 0.62);
-      }
-      return !prev;
-    });
-  };
-
   const handleNextRole = () => {
     setRoleIndex((prev) => (prev + 1) % ROLE_SPECIALTIES.length);
   };
@@ -540,11 +500,11 @@ function Phone3DScene({
               </div>
 
               {/* Role Specialty Carousel */}
-              <div className="mt-3 border-l-2 border-[#D94E34] bg-[#F5F4F0] p-3">
+              <div key={activeRole.index} aria-live="polite" aria-atomic="true" className="specialty-reveal mt-3 border-l-2 border-[#D94E34] bg-[#F5F4F0] p-3">
                 <div className="flex items-center justify-between gap-1">
                   <span
                     className="inline-block font-mono text-[9px] font-semibold uppercase tracking-[.08em] text-[#141413]"
-                    style={{ backgroundColor: activeRole.accentColor }}
+                    style={{ color: activeRole.accentColor }}
                   >
                     {activeRole.tag}
                   </span>
@@ -553,7 +513,7 @@ function Phone3DScene({
                       type="button"
                       onClick={handlePrevRole}
                       aria-label="Previous specialty"
-                      className="flex h-6 w-6 items-center justify-center border border-[#D8D4CB] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
+                      className="soft-button flex h-8 w-8 items-center justify-center border border-[#D8D4CB] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
                     >
                       <ChevronLeft className="h-3 w-3" />
                     </button>
@@ -561,7 +521,7 @@ function Phone3DScene({
                       type="button"
                       onClick={handleNextRole}
                       aria-label="Next specialty"
-                      className="flex h-6 w-6 items-center justify-center border border-[#D8D4CB] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
+                      className="soft-button flex h-8 w-8 items-center justify-center border border-[#D8D4CB] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
                     >
                       <ChevronRight className="h-3 w-3" />
                     </button>
@@ -572,22 +532,6 @@ function Phone3DScene({
                   {activeRole.summary}
                 </p>
 
-                {/* Role Dots */}
-                <div className="mt-2 flex items-center gap-1">
-                  {ROLE_SPECIALTIES.map((role, idx) => (
-                    <button
-                      key={role.index}
-                      type="button"
-                      onClick={() => setRoleIndex(idx)}
-                      aria-label={`Select ${role.tag}`}
-                      className={`h-1 rounded-full transition-all cursor-pointer ${
-                        idx === roleIndex
-                          ? "w-4 bg-[#141413]"
-                          : "w-1.5 bg-[#E2E0D8] hover:bg-[#6B6963]"
-                      }`}
-                    />
-                  ))}
-                </div>
               </div>
             </div>
           </div>
@@ -600,88 +544,20 @@ function Phone3DScene({
           </div>
         </div>
 
-        {/* BACK OF PHONE / ENGRAVED SPEC SHEET */}
-        <div
-          className="backface-hidden pointer-events-auto absolute inset-[13px] flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#181816] p-3.5 text-[#F5F4F0] border border-[#2E2E2B]"
-          style={{ transform: "rotateY(180deg) translateZ(15px)" }}
-        >
-          {/* Top spacer to clear rear camera island */}
-          <div>
-            <div className="flex items-center justify-between pb-2">
-              <span className="font-mono text-[9px] uppercase tracking-widest text-[#A3A098]">
-                TECH SPEC // {PROFILE.passId}
-              </span>
-              <button
-                type="button"
-                onClick={handleToggleFlip}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F5F4F0] px-2.5 py-0.5 font-mono text-[9px] font-semibold text-[#141413] hover:bg-[#D94E34] hover:text-[#F5F4F0] transition-colors cursor-pointer"
-              >
-                <RotateCw className="h-2.5 w-2.5" />
-                Front
-              </button>
-            </div>
-
-            {/* Engraved Architecture Header (shifted left of camera island) */}
-            <div className="mt-1 mr-16 rounded-xl border border-[#2E2E2B] bg-[#141413] p-2.5">
-              <p className="font-mono text-[8.5px] uppercase tracking-wider text-[#A3A098]">
-                Coordinates
-              </p>
-              <p className="font-mono text-[10px] font-semibold text-[#F5F4F0] tabular-nums">
-                {PROFILE.coordinates}
-              </p>
-              <p className="mt-1 font-mono text-[8.5px] text-[#A3A098]">
-                BSc (Hons) Computing
-              </p>
-            </div>
-
-            {/* Interactive Skill Pills */}
-            <div className="mt-3">
-              <p className="mb-1.5 font-mono text-[9px] uppercase tracking-wider text-[#A3A098]">
-                Tap Spec Pill to Inspect
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {TECH_SPEC_PILLS.map((pill, idx) => (
-                  <button
-                    key={pill.label}
-                    type="button"
-                    onClick={() => setActiveSpecIndex(idx)}
-                    className={`rounded-full px-2 py-1 font-mono text-[9px] transition-colors cursor-pointer ${
-                      idx === activeSpecIndex
-                        ? "bg-[#D94E34] text-[#F5F4F0] font-semibold"
-                        : "bg-[#242422] text-[#E2E0D8] border border-[#343430] hover:border-[#F5F4F0]"
-                    }`}
-                  >
-                    {pill.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Live Spec Readout */}
-            <div className="mt-3 rounded-xl border border-[#2E2E2B] bg-[#141413] p-2.5">
-              <p className="font-mono text-[9px] uppercase tracking-wider text-[#D97706]">
-                {activeSpec.label}
-              </p>
-              <p className="mt-1 text-[10.5px] leading-snug text-[#F5F4F0]">
-                {activeSpec.detail}
-              </p>
-            </div>
-          </div>
-
-        </div>
       </div>
     </div>
   );
 }
 
 function Phone2DFallback({
+  scrollRoleIndex,
   onInspectRole,
 }: {
-  reduceMotion: boolean;
+  scrollRoleIndex: number;
   onInspectRole?: () => void;
 }) {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [flipped, setFlipped] = useState(false);
+  const [roleIndex, setRoleIndex] = useState(scrollRoleIndex);
+  useEffect(() => setRoleIndex(scrollRoleIndex), [scrollRoleIndex]);
   const activeRole = ROLE_SPECIALTIES[roleIndex];
 
   return (
@@ -689,27 +565,20 @@ function Phone2DFallback({
       <div className="w-[280px] rounded-[34px] border-[8px] border-[#141413] bg-[#F5F4F0] p-4 text-[#141413]">
         <div className="flex items-center justify-between pb-3">
           <span className="font-mono text-[10px] font-semibold">9:41</span>
-          <button
-            type="button"
-            onClick={() => setFlipped((f) => !f)}
-            className="rounded-full bg-[#141413] px-2.5 py-0.5 font-mono text-[9px] text-[#F5F4F0] cursor-pointer"
-          >
-            {flipped ? "Front" : "Flip Pass"}
-          </button>
+          <span className="font-mono text-[9px] uppercase tracking-[.12em] text-[#6B6963]">Scroll to reveal</span>
         </div>
 
-        {!flipped ? (
           <div className="space-y-3">
-            <div className="rounded-2xl border border-[#E2E0D8] bg-[#FFFFFF] p-3">
+            <div className="border border-[#D8D4CB] bg-[#FFFFFF] p-3">
               <h2 className="text-lg font-bold tracking-[-0.03em]">
                 {PROFILE.name}
               </h2>
               <p className="text-xs text-[#6B6963]">Product engineer for web, mobile, and systems</p>
-              <div className="mt-2.5 border-l-2 border-[#D94E34] bg-[#F5F4F0] p-2.5">
+              <div key={activeRole.index} aria-live="polite" aria-atomic="true" className="specialty-reveal mt-2.5 border-l-2 border-[#D94E34] bg-[#F5F4F0] p-2.5">
                 <div className="flex items-center justify-between">
                   <span
                     className="font-mono text-[9px] uppercase tracking-[.08em] text-[#141413]"
-                    style={{ backgroundColor: activeRole.accentColor }}
+                    style={{ color: activeRole.accentColor }}
                   >
                     {activeRole.tag}
                   </span>
@@ -718,7 +587,7 @@ function Phone2DFallback({
                     onClick={() =>
                       setRoleIndex((i) => (i + 1) % ROLE_SPECIALTIES.length)
                     }
-                    className="font-mono text-[9px] underline cursor-pointer"
+                    className="soft-button border border-[#D8D4CB] px-3 py-1 font-mono text-[9px] cursor-pointer"
                   >
                     Next
                   </button>
@@ -730,20 +599,6 @@ function Phone2DFallback({
               <span>Scroll to explore the work</span><span aria-hidden="true">↘</span>
             </button>
           </div>
-        ) : (
-          <div className="rounded-2xl bg-[#141413] p-3 text-[#F5F4F0] space-y-2">
-            <p className="font-mono text-[9px] text-[#A3A098]">
-              TECH SPEC // {PROFILE.passId}
-            </p>
-            <div className="flex flex-wrap gap-1">
-              {TECH_SPEC_PILLS.slice(0, 6).map((p) => (
-                <span key={p.label} className="border border-[#343430] px-2 py-0.5 font-mono text-[9px]">
-                  {p.label}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

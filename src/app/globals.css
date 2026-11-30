@@ -11,4 +11,9 @@ button,a { -webkit-tap-highlight-color:transparent; }
 *:focus-visible { outline:2px solid var(--signal); outline-offset:3px; }
 .hairline { border-color:var(--line); }
 .tabular-nums { font-variant-numeric:tabular-nums; }
+.soft-button { border-radius:9999px; transition:background-color .2s ease,color .2s ease,transform .2s ease; }
+.soft-button:hover { transform:translateY(-1px); }
+.soft-button:active { transform:translateY(0) scale(.98); }
+.specialty-reveal { animation:specialty-reveal .38s ease-out both; }
+@keyframes specialty-reveal { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }

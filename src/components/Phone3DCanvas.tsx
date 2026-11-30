@@ -2,8 +2,7 @@
 
 import React, { Component, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { QRCodeSVG } from "qrcode.react";
-import { ChevronLeft, ChevronRight, RotateCw, Wind, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import { PROFILE, ROLE_SPECIALTIES, TECH_SPEC_PILLS } from "@/data/portfolioData";
 
 interface Phone3DCanvasProps {
@@ -99,7 +98,6 @@ function Phone3DScene({
   const [manualFlipped, setManualFlipped] = useState<boolean | null>(null);
   const [isSwinging, setIsSwinging] = useState(false);
   const [activeSpecIndex, setActiveSpecIndex] = useState(0);
-  const [inspectMode, setInspectMode] = useState(false);
 
   const manualFlippedRef = useRef<boolean | null>(null);
   const isSwingingRef = useRef(false);
@@ -509,40 +507,17 @@ function Phone3DScene({
           className="backface-hidden pointer-events-auto absolute inset-[13px] flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#F5F4F0] p-3.5 text-[#141413] border border-[#E2E0D8]"
           style={{ transform: "translateZ(15px)" }}
         >
-          {/* Status Bar & Interactive Controls */}
+          {/* Quiet identity header */}
           <div>
             <div className="flex items-center justify-between px-1 pb-2.5">
               <span className="font-mono text-[10px] font-semibold tracking-tight tabular-nums text-[#141413]">
                 9:41
               </span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setIsSwinging((s) => !s)}
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[9px] font-medium transition-colors cursor-pointer ${
-                    isSwinging
-                      ? "bg-[#D94E34] text-[#F5F4F0]"
-                      : "bg-[#FFFFFF] text-[#141413] border border-[#E2E0D8] hover:border-[#141413]"
-                  }`}
-                  title="Toggle lanyard swing physics"
-                >
-                  <Wind className="h-2.5 w-2.5" />
-                  Swing
-                </button>
-                <button
-                  type="button"
-                  onClick={handleToggleFlip}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-2 py-0.5 font-mono text-[9px] font-medium text-[#F5F4F0] transition-colors hover:bg-[#D94E34] cursor-pointer"
-                  title="Flip 3D pass"
-                >
-                  <RotateCw className="h-2.5 w-2.5" />
-                  Flip Pass
-                </button>
-              </div>
+              <span className="font-mono text-[9px] uppercase tracking-[.12em] text-[#6B6963]">Identity / 01</span>
             </div>
 
             {/* Central Digital Badge Card */}
-            <div className="rounded-2xl border border-[#E2E0D8] bg-[#FFFFFF] p-3">
+            <div className="border border-[#D8D4CB] bg-[#FFFFFF] p-3.5">
               {/* Top ID Strip */}
               <div className="flex items-center justify-between border-b border-[#E2E0D8] pb-2">
                 <span className="font-mono text-[9px] uppercase tracking-wider text-[#6B6963]">
@@ -559,16 +534,16 @@ function Phone3DScene({
                 <h2 className="text-[19px] font-bold leading-tight tracking-[-0.03em] text-[#141413]">
                   {PROFILE.name}
                 </h2>
-                <p className="text-[11px] font-medium text-[#6B6963]">
-                  Web &amp; Full-Stack Developer
+                <p className="text-[11px] text-[#6B6963]">
+                  Product engineer for web, mobile, and systems
                 </p>
               </div>
 
               {/* Role Specialty Carousel */}
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F5F4F0] p-2.5">
+              <div className="mt-3 border-l-2 border-[#D94E34] bg-[#F5F4F0] p-3">
                 <div className="flex items-center justify-between gap-1">
                   <span
-                    className="inline-block rounded-full px-2 py-0.5 font-mono text-[9px] font-semibold text-[#FFFFFF]"
+                    className="inline-block font-mono text-[9px] font-semibold uppercase tracking-[.08em] text-[#141413]"
                     style={{ backgroundColor: activeRole.accentColor }}
                   >
                     {activeRole.tag}
@@ -578,7 +553,7 @@ function Phone3DScene({
                       type="button"
                       onClick={handlePrevRole}
                       aria-label="Previous specialty"
-                      className="flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E0D8] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
+                      className="flex h-6 w-6 items-center justify-center border border-[#D8D4CB] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
                     >
                       <ChevronLeft className="h-3 w-3" />
                     </button>
@@ -586,7 +561,7 @@ function Phone3DScene({
                       type="button"
                       onClick={handleNextRole}
                       aria-label="Next specialty"
-                      className="flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E0D8] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
+                      className="flex h-6 w-6 items-center justify-center border border-[#D8D4CB] bg-[#FFFFFF] text-[#141413] hover:border-[#141413] cursor-pointer"
                     >
                       <ChevronRight className="h-3 w-3" />
                     </button>
@@ -618,37 +593,9 @@ function Phone3DScene({
           </div>
 
           {/* QR Code & Inspect Footer */}
-          <div className="mt-2 flex items-center justify-between rounded-2xl border border-[#E2E0D8] bg-[#FFFFFF] p-2.5">
-            <div className="flex items-center gap-2.5">
-              <div className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-1">
-                <QRCodeSVG
-                  value={PROFILE.github}
-                  size={44}
-                  bgColor="#FFFFFF"
-                  fgColor="#141413"
-                  level="M"
-                />
-              </div>
-              <div>
-                <p className="font-mono text-[8.5px] uppercase tracking-wider text-[#6B6963]">
-                  Scan GitHub
-                </p>
-                <p className="font-mono text-[9.5px] font-semibold text-[#141413]">
-                  /Sujal-neupane
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setInspectMode((v) => !v);
-                if (onInspectRole) onInspectRole();
-              }}
-              className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-2.5 py-1.5 font-mono text-[9px] font-medium text-[#F5F4F0] hover:bg-[#1D4ED8] transition-colors cursor-pointer"
-            >
-              <SlidersHorizontal className="h-2.5 w-2.5" />
-              {inspectMode ? "Inspecting" : "Edit / Inspect"}
+          <div className="mt-3 border-t border-[#D8D4CB] pt-2.5">
+            <button type="button" onClick={onInspectRole} className="flex w-full items-center justify-between font-mono text-[9px] uppercase tracking-[.12em] text-[#6B6963] hover:text-[#141413] cursor-pointer">
+              <span>Scroll to explore the work</span><span aria-hidden="true">↘</span>
             </button>
           </div>
         </div>
@@ -721,24 +668,6 @@ function Phone3DScene({
             </div>
           </div>
 
-          {/* Bottom Swing Toggle */}
-          <div className="flex items-center justify-between border-t border-[#2E2E2B] pt-2.5">
-            <span className="font-mono text-[8.5px] text-[#A3A098]">
-              LANYARD PHYSICS
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsSwinging((s) => !s)}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[9px] font-medium transition-colors cursor-pointer ${
-                isSwinging
-                  ? "bg-[#1E5631] text-[#F5F4F0]"
-                  : "bg-[#242422] text-[#F5F4F0] border border-[#343430] hover:border-[#F5F4F0]"
-              }`}
-            >
-              <Wind className="h-2.5 w-2.5" />
-              {isSwinging ? "Swinging" : "Enable Swing"}
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -775,11 +704,11 @@ function Phone2DFallback({
               <h2 className="text-lg font-bold tracking-[-0.03em]">
                 {PROFILE.name}
               </h2>
-              <p className="text-xs text-[#6B6963]">Web &amp; Full-Stack Developer</p>
-              <div className="mt-2.5 rounded-xl bg-[#F5F4F0] p-2.5 border border-[#E2E0D8]">
+              <p className="text-xs text-[#6B6963]">Product engineer for web, mobile, and systems</p>
+              <div className="mt-2.5 border-l-2 border-[#D94E34] bg-[#F5F4F0] p-2.5">
                 <div className="flex items-center justify-between">
                   <span
-                    className="rounded-full px-2 py-0.5 font-mono text-[9px] text-[#FFFFFF]"
+                    className="font-mono text-[9px] uppercase tracking-[.08em] text-[#141413]"
                     style={{ backgroundColor: activeRole.accentColor }}
                   >
                     {activeRole.tag}
@@ -797,21 +726,9 @@ function Phone2DFallback({
                 <p className="mt-1.5 text-[11px]">{activeRole.summary}</p>
               </div>
             </div>
-            <div className="flex items-center justify-between rounded-2xl border border-[#E2E0D8] bg-[#FFFFFF] p-2.5">
-              <QRCodeSVG
-                value={PROFILE.github}
-                size={40}
-                bgColor="#FFFFFF"
-                fgColor="#141413"
-              />
-              <button
-                type="button"
-                onClick={onInspectRole}
-                className="rounded-full bg-[#141413] px-3 py-1.5 font-mono text-[9px] text-[#F5F4F0] cursor-pointer"
-              >
-                Edit / Inspect
-              </button>
-            </div>
+            <button type="button" onClick={onInspectRole} className="flex w-full items-center justify-between border-t border-[#D8D4CB] pt-2.5 font-mono text-[9px] uppercase tracking-[.12em] text-[#6B6963] cursor-pointer">
+              <span>Scroll to explore the work</span><span aria-hidden="true">↘</span>
+            </button>
           </div>
         ) : (
           <div className="rounded-2xl bg-[#141413] p-3 text-[#F5F4F0] space-y-2">
@@ -820,10 +737,7 @@ function Phone2DFallback({
             </p>
             <div className="flex flex-wrap gap-1">
               {TECH_SPEC_PILLS.slice(0, 6).map((p) => (
-                <span
-                  key={p.label}
-                  className="rounded-full bg-[#242422] px-2 py-0.5 font-mono text-[9px]"
-                >
+                <span key={p.label} className="border border-[#343430] px-2 py-0.5 font-mono text-[9px]">
                   {p.label}
                 </span>
               ))}

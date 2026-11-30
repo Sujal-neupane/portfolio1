@@ -46,10 +46,10 @@ export interface FloatingBadgeCard {
 export const PROFILE = {
   name: "Sujal Neupane",
   initials: "SN",
-  eyebrow: "Frontend · Full-Stack · Systems — Kathmandu, NP",
+  eyebrow: "Frontend · Full-Stack · Systems · Kathmandu, NP",
   headline: "Ship the craft.",
   subheadline:
-    "Computer Science graduate engineering tactile web interfaces, cross-platform Flutter apps, and resilient cloud backends—owned end-to-end.",
+    "Computer Science graduate engineering tactile web interfaces, cross-platform Flutter apps, and resilient cloud backends from idea to release.",
   location: "Kathmandu, Nepal",
   coordinates: "27.7172° N, 85.3240° E",
   email: "sujal2005neupane@gmail.com",
@@ -120,7 +120,7 @@ export const PROJECTS: ProjectItem[] = [
     id: "path-trekking",
     code: "PRJ-01",
     shortTitle: "PATH",
-    title: "PATH — Itinerary & Trekking Planning Web Application",
+    title: "PATH · Itinerary & Trekking Planning Web Application",
     subtitle: "Full-Stack Web Platform",
     timeframe: "Feb – Mar 2025",
     accentColor: "#D94E34",
@@ -151,7 +151,7 @@ export const PROJECTS: ProjectItem[] = [
     id: "tapto-shopping",
     code: "PRJ-02",
     shortTitle: "Tapto",
-    title: "Tapto — Gesture-Based Cross-Platform Shopping App",
+    title: "Tapto · Gesture-Based Cross-Platform Shopping App",
     subtitle: "Flutter Mobile & Clean Architecture API",
     timeframe: "Jan – Mar 2026",
     accentColor: "#1D4ED8",
@@ -189,7 +189,7 @@ export const PROJECTS: ProjectItem[] = [
     categories: ["Mobile"],
     stack: ["Flutter", "Dart", "MVVM", "Offline-First Sync", "REST API", "Google Play"],
     summary:
-      "Cross-platform Flutter/Dart app released to Google Play for organizations managing field staff—supporting predefined forms, offline draft saving, and resumable submission on unreliable networks.",
+      "Cross-platform Flutter/Dart app released to Google Play for organizations managing field staff. It supports predefined forms, offline draft saving, and resumable submission on unreliable networks.",
     highlights: [
       "Released a production Android survey and data-collection app to Google Play for organizations managing field staff.",
       "Engineered offline draft persistence and resumable form submissions for low-connectivity field environments.",
@@ -212,7 +212,7 @@ export const PROJECTS: ProjectItem[] = [
     id: "cashiq-finance",
     code: "PRJ-04",
     shortTitle: "CashiQ",
-    title: "CashiQ — Personal Finance Tracker",
+    title: "CashiQ · Personal Finance Tracker",
     subtitle: "Native Android (Kotlin + MVVM)",
     timeframe: "2024",
     accentColor: "#D97706",

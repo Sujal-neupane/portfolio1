@@ -16,7 +16,7 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sujal Neupane — Frontend, Full-Stack & Systems",
+  title: "Sujal Neupane · Frontend, Full-Stack & Systems",
   description:
     "Swiss-editorial personal portfolio of Sujal Neupane. Building fast, tactile web interfaces, cross-platform Flutter apps, and resilient cloud infrastructure from Kathmandu, Nepal.",
 };

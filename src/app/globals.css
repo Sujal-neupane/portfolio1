@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F5F4F0;
+  --bg-surface: #FFFFFF;
+  --border-hairline: #E2E0D8;
+  --ink-primary: #141413;
+  --ink-muted: #6B6963;
+  --accent-vermilion: #D94E34;
+  --accent-cobalt: #1D4ED8;
+  --accent-moss: #1E5631;
+  --accent-ochre: #D97706;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Swiss-editorial focus outline */
+*:focus-visible {
+  outline: 2px solid #141413;
+  outline-offset: 2px;
+}
+
+/* 3D Perspective utilities for synchronized phone screen */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}

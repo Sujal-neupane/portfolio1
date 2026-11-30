@@ -20,9 +20,6 @@ export function HeroStage({ onSelectProject }: { onSelectProject: (projectId: st
   const [projectPanelVisible, setProjectPanelVisible] = useState(false);
   const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start start", "end end"] });
   const introOpacity = useTransform(scrollYProgress, [0, 0.1, 0.19], [1, 1, 0]);
-  const introY = useTransform(scrollYProgress, [0.08, 0.2], [0, -24]);
-  const caseOpacity = useTransform(scrollYProgress, [0.12, 0.22], [0, 1]);
-  const caseY = useTransform(scrollYProgress, [0.12, 0.24], [18, 0]);
 
   useEffect(() => scrollYProgress.on("change", (progress) => {
     const nextProject = projectIndexAt(progress);
@@ -42,7 +39,7 @@ export function HeroStage({ onSelectProject }: { onSelectProject: (projectId: st
       <div className="sticky top-0 h-screen overflow-hidden pt-[68px]">
         <div className="mx-auto grid h-full min-h-0 max-w-[1440px] grid-rows-[47%_53%] px-5 sm:px-10 lg:grid-cols-[.86fr_1.14fr] lg:grid-rows-1">
           <div className="relative z-20 min-h-0 lg:h-full">
-            <motion.div aria-hidden={projectPanelVisible} style={reduceMotion ? { opacity: introOpacity, pointerEvents: projectPanelVisible ? "none" : "auto" } : { opacity: introOpacity, y: introY, pointerEvents: projectPanelVisible ? "none" : "auto" }} className="absolute inset-0 flex flex-col justify-center pr-3 lg:pr-10">
+            <motion.div aria-hidden={projectPanelVisible} style={{ opacity: projectPanelVisible ? 0 : introOpacity, pointerEvents: projectPanelVisible ? "none" : "auto" }} className="absolute inset-0 flex flex-col justify-center pr-3 lg:pr-10">
               <p className="font-mono text-[9px] uppercase tracking-[.2em] text-[var(--muted)] sm:text-[10px]">{PROFILE.eyebrow}</p>
               <h1 className="mt-4 text-[clamp(3.5rem,11vw,8.8rem)] font-semibold leading-[.82] tracking-[-.085em] lg:mt-6">{PROFILE.headline}</h1>
               <p className="mt-5 max-w-[450px] text-sm leading-relaxed text-[var(--muted)] sm:mt-7 sm:text-base lg:text-lg">{PROFILE.subheadline}</p>
@@ -52,7 +49,7 @@ export function HeroStage({ onSelectProject }: { onSelectProject: (projectId: st
               </div>
             </motion.div>
 
-            <motion.div aria-hidden={!projectPanelVisible} style={reduceMotion ? { opacity: caseOpacity, pointerEvents: projectPanelVisible ? "auto" : "none" } : { opacity: caseOpacity, y: caseY, pointerEvents: projectPanelVisible ? "auto" : "none" }} className="absolute inset-0 flex flex-col justify-center pr-3 lg:pr-16">
+            <motion.div aria-hidden={!projectPanelVisible} style={{ opacity: projectPanelVisible ? 1 : 0, pointerEvents: projectPanelVisible ? "auto" : "none" }} className="absolute inset-0 flex flex-col justify-center pr-3 lg:pr-16">
               <motion.div key={activeProject.id} initial={reduceMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }} aria-live="polite" aria-atomic="true">
                 <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-[.18em] text-[var(--muted)]">
                   <span className="text-[var(--signal)]">{activeProject.code}</span>

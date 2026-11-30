@@ -74,6 +74,7 @@ function makeProjectTexture(project: ProjectItem) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  texture.needsUpdate = true;
   return texture;
 }
 
@@ -157,7 +158,7 @@ export function ThreePortfolioCanvas({
     const cardGroups: THREE.Group[] = [];
     const textures: THREE.Texture[] = [];
     const cardGeometry = roundedPanelGeometry(2.05, 2.74, 0.12);
-    const panelMaterial = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.52, metalness: 0.08 });
+    const panelMaterial = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.52, metalness: 0.08 });
     const faceGeometry = new THREE.PlaneGeometry(1.88, 2.5);
     const ringRadius = 3.15;
     const step = (Math.PI * 2) / projects.length;
@@ -176,8 +177,8 @@ export function ThreePortfolioCanvas({
 
       const texture = makeProjectTexture(project);
       textures.push(texture);
-      const face = new THREE.Mesh(faceGeometry, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
-      face.position.z = 0.078;
+      const face = new THREE.Mesh(faceGeometry, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, side: THREE.DoubleSide }));
+      face.position.z = 0.105;
       face.userData.projectIndex = index;
       group.add(face);
       cardMeshes.push(face);

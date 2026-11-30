@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Header } from "@/components/Header";
 import { HeroStage } from "@/components/HeroStage";
 import { SelectedWork } from "@/components/SelectedWork";
@@ -12,19 +12,11 @@ export default function HomePage() {
     null
   );
 
-  const handleSelectFloatingProject = (projectId: string) => {
-    setSelectedProjectId(projectId);
-    const workEl = document.getElementById("work");
-    if (workEl) {
-      workEl.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-[#F5F4F0] text-[#141413]">
+    <div id="top" className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main>
-        <HeroStage onSelectProject={handleSelectFloatingProject} />
+        <HeroStage onSelectProject={setSelectedProjectId} />
         <SelectedWork
           selectedProjectId={selectedProjectId}
           onSelectProject={setSelectedProjectId}
